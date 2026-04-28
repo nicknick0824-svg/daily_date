@@ -1,0 +1,207 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{padding:1rem;font-family:'Noto Sans KR',sans-serif;}
+.h{font-family:'Black Han Sans',sans-serif;}
+
+.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.greeting{font-size:20px;color:#D85A30;font-family:'Black Han Sans',sans-serif;}
+.streak-pill{display:flex;align-items:center;gap:5px;background:#FAEEDA;border-radius:99px;padding:5px 14px;border:2px solid #EF9F27;}
+.streak-pill span{font-size:16px;color:#633806;font-weight:700;}
+
+.date-display{background:#E6F1FB;border-radius:20px;padding:14px 16px;margin-bottom:12px;border:2.5px solid #85B7EB;display:flex;align-items:center;gap:14px;}
+.big-day{font-family:'Black Han Sans',sans-serif;font-size:80px;line-height:1;color:#185FA5;}
+.date-right{display:flex;flex-direction:column;gap:6px;}
+.month-str{font-family:'Black Han Sans',sans-serif;font-size:22px;color:#185FA5;}
+.dow-badge{display:inline-block;padding:5px 16px;border-radius:99px;font-family:'Black Han Sans',sans-serif;font-size:19px;}
+
+.cal-card{background:#EEEDFE;border:2.5px solid #AFA9EC;border-radius:20px;padding:12px 12px 10px;margin-bottom:12px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-title{font-family:'Black Han Sans',sans-serif;font-size:19px;color:#3C3489;}
+.cal-hint{font-size:12px;color:#7F77DD;background:#fff;border-radius:99px;padding:3px 10px;border:1.5px solid #AFA9EC;font-weight:700;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day-label{font-size:14px;font-weight:700;text-align:center;padding:2px 0 6px;}
+.dl-sun{color:#E24B4A;} .dl-sat{color:#185FA5;} .dl-week{color:#534AB7;}
+.cal-cell{font-size:14px;font-weight:700;text-align:center;padding:5px 2px;border-radius:8px;color:#5F5E5A;line-height:1.4;}
+.cal-cell.om{color:#D3D1C7;}
+.cal-cell.sc{color:#378ADD;}
+.cal-cell.su{color:#E24B4A;}
+.cal-cell.today{background:#185FA5;color:#fff;border-radius:10px;font-size:15px;}
+
+.score-bar{display:flex;align-items:center;justify-content:space-between;background:#E1F5EE;border-radius:14px;padding:10px 16px;margin-bottom:10px;border:2px solid #9FE1CB;}
+.score-label{font-family:'Black Han Sans',sans-serif;font-size:17px;color:#085041;}
+.score-dots{display:flex;gap:6px;}
+.sdot{width:16px;height:16px;border-radius:50%;background:#D3D1C7;}
+.sdot.c{background:#1D9E75;} .sdot.w{background:#E24B4A;}
+
+.section-label{font-family:'Black Han Sans',sans-serif;font-size:21px;color:#D85A30;margin:4px 0 10px;}
+
+.quiz-card{border-radius:18px;padding:14px 14px 12px;margin-bottom:10px;border:2.5px solid;}
+.quiz-q{font-family:'Black Han Sans',sans-serif;font-size:18px;margin-bottom:10px;}
+.qc1{background:#FFF4E6;border-color:#FAC775;} .qc1 .quiz-q{color:#633806;}
+.qc2{background:#FBEAF0;border-color:#ED93B1;} .qc2 .quiz-q{color:#72243E;}
+.qc3{background:#E1F5EE;border-color:#5DCAA5;} .qc3 .quiz-q{color:#085041;}
+.qc4{background:#EEEDFE;border-color:#AFA9EC;} .qc4 .quiz-q{color:#3C3489;}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.opt{border-radius:12px;padding:10px 6px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;border:2px solid;font-family:'Noto Sans KR',sans-serif;}
+.opt:active{transform:scale(0.96);}
+.opt-amber{background:#FAEEDA;border-color:#EF9F27;color:#633806;}
+.opt-pink{background:#FBEAF0;border-color:#ED93B1;color:#72243E;}
+.opt-teal{background:#E1F5EE;border-color:#5DCAA5;color:#085041;}
+.opt-purple{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489;}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A;}
+.opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F;}
+
+.result-msg{font-size:16px;font-weight:700;text-align:center;padding:8px;border-radius:10px;margin-top:8px;display:none;}
+.result-msg.show{display:block;}
+.result-msg.ok{background:#EAF3DE;color:#27500A;}
+.result-msg.no{background:#FCEBEB;color:#791F1F;}
+
+.reset-btn{width:100%;margin-top:8px;padding:13px;background:#FAEEDA;border:2.5px solid #EF9F27;border-radius:14px;font-family:'Black Han Sans',sans-serif;font-size:20px;color:#633806;cursor:pointer;}
+.reset-btn:active{transform:scale(0.98);}
+</style>
+
+<h2 style="position:absolute;left:-9999px;">날짜 학습 앱</h2>
+<div class="app">
+
+<div class="top-row">
+  <p class="greeting">☀️ 좋은 아침!</p>
+  <div class="streak-pill"><span>🔥 <span id="streak-num">1</span>일째!</span></div>
+</div>
+
+<div class="date-display">
+  <div class="big-day" id="big-day"></div>
+  <div class="date-right">
+    <span class="month-str" id="month-str"></span>
+    <span class="dow-badge" id="dow-badge"></span>
+  </div>
+</div>
+
+<div class="cal-card">
+  <div class="cal-header">
+    <span class="cal-title" id="cal-title"></span>
+    <span class="cal-hint">오늘을 찾아봐요!</span>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+</div>
+
+<div class="score-bar">
+  <span class="score-label">⭐ 내 점수</span>
+  <div class="score-dots" id="score-dots"></div>
+</div>
+
+<div class="section-label">🎯 오늘의 퀴즈!</div>
+
+<div class="quiz-card qc1">
+  <div class="quiz-q">① 오늘은 몇 월일까요?</div>
+  <div class="options" id="q1-opts"></div>
+  <div class="result-msg" id="q1-result"></div>
+</div>
+<div class="quiz-card qc2">
+  <div class="quiz-q">② 오늘은 무슨 요일일까요?</div>
+  <div class="options" id="q2-opts"></div>
+  <div class="result-msg" id="q2-result"></div>
+</div>
+<div class="quiz-card qc3">
+  <div class="quiz-q">③ 달력에서 몇 번째 줄?</div>
+  <div class="options" id="q3-opts"></div>
+  <div class="result-msg" id="q3-result"></div>
+</div>
+<div class="quiz-card qc4">
+  <div class="quiz-q">④ 오늘은 몇 일일까요?</div>
+  <div class="options" id="q4-opts"></div>
+  <div class="result-msg" id="q4-result"></div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">🔄 다시 풀기!</button>
+</div>
+
+<script>
+const MKO=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DKO=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+const ROWS=['첫째 줄','둘째 줄','셋째 줄','넷째 줄','다섯째 줄','여섯째 줄'];
+const DC=[
+  {bg:'#FFF4E6',col:'#633806',bd:'#FAC775'},
+  {bg:'#E6F1FB',col:'#0C447C',bd:'#85B7EB'},
+  {bg:'#E6F1FB',col:'#0C447C',bd:'#85B7EB'},
+  {bg:'#E6F1FB',col:'#0C447C',bd:'#85B7EB'},
+  {bg:'#E6F1FB',col:'#0C447C',bd:'#85B7EB'},
+  {bg:'#E6F1FB',col:'#0C447C',bd:'#85B7EB'},
+  {bg:'#FAECE7',col:'#712B13',bd:'#F0997B'}
+];
+const OC=['opt-amber','opt-pink','opt-teal','opt-purple'];
+const now=new Date();
+const M=now.getMonth(),D=now.getDate(),DOW=now.getDay(),Y=now.getFullYear();
+
+document.getElementById('big-day').textContent=D;
+document.getElementById('month-str').textContent=Y+'년 '+MKO[M];
+const b=document.getElementById('dow-badge');
+b.textContent=DKO[DOW];b.style.background=DC[DOW].bg;b.style.color=DC[DOW].col;b.style.border='2.5px solid '+DC[DOW].bd;
+
+const st=parseInt(localStorage.getItem('dls')||'0'),ld=localStorage.getItem('dll'),ts=now.toDateString();
+let cs=st;
+if(ld!==ts){const yd=new Date(now);yd.setDate(yd.getDate()-1);cs=(ld===yd.toDateString())?st+1:1;localStorage.setItem('dls',cs);localStorage.setItem('dll',ts);}
+document.getElementById('streak-num').textContent=cs;
+
+function buildCal(){
+  document.getElementById('cal-title').textContent=Y+'년 '+MKO[M];
+  const g=document.getElementById('cal-grid');g.innerHTML='';
+  ['일','월','화','수','목','금','토'].forEach((l,i)=>{
+    const el=document.createElement('div');
+    el.className='cal-day-label '+(i===0?'dl-sun':i===6?'dl-sat':'dl-week');
+    el.textContent=l;g.appendChild(el);
+  });
+  const fd=new Date(Y,M,1).getDay(),dim=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
+  for(let i=0;i<fd;i++){const el=document.createElement('div');el.className='cal-cell om';el.textContent=pd-fd+1+i;g.appendChild(el);}
+  for(let d=1;d<=dim;d++){
+    const el=document.createElement('div');const dw=(fd+d-1)%7;
+    let cls='cal-cell'+(dw===0?' su':dw===6?' sc':'');
+    if(d===D)cls+=' today';
+    el.className=cls;el.textContent=d;g.appendChild(el);
+  }
+  const tot=fd+dim,rem=(7-tot%7)%7;
+  for(let i=1;i<=rem;i++){const el=document.createElement('div');el.className='cal-cell om';el.textContent=i;g.appendChild(el);}
+}
+buildCal();
+
+function getTodayRow(){return Math.floor((new Date(Y,M,1).getDay()+D-1)/7)+1;}
+const ss=[null,null,null,null];
+function updateDots(){
+  const c=document.getElementById('score-dots');c.innerHTML='';
+  ss.forEach(s=>{const d=document.createElement('div');d.className='sdot'+(s===true?' c':s===false?' w':'');c.appendChild(d);});
+}
+updateDots();
+function shuffle(a){return a.slice().sort(()=>Math.random()-0.5);}
+function makeOpts(cid,opts,correct,rid,qi){
+  const c=document.getElementById(cid);c.innerHTML='';
+  shuffle(opts).forEach((opt,idx)=>{
+    const btn=document.createElement('button');btn.className='opt '+OC[idx%4];btn.textContent=opt;
+    btn.onclick=function(){
+      if(c.querySelector('.correct')||c.querySelector('.wrong'))return;
+      const res=document.getElementById(rid);
+      if(opt===correct){btn.classList.add('correct');res.textContent='🎉 정답이에요!';res.className='result-msg show ok';ss[qi]=true;}
+      else{btn.classList.add('wrong');res.textContent='😢 정답은 "'+correct+'"이에요!';res.className='result-msg show no';c.querySelectorAll('.opt').forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});ss[qi]=false;}
+      updateDots();
+    };c.appendChild(btn);
+  });
+}
+function buildQuizzes(){
+  const wm=MKO.filter((_,i)=>i!==M);
+  makeOpts('q1-opts',[MKO[M],...shuffle(wm).slice(0,3)],MKO[M],'q1-result',0);
+  const wd=DKO.filter((_,i)=>i!==DOW);
+  makeOpts('q2-opts',[DKO[DOW],...shuffle(wd).slice(0,3)],DKO[DOW],'q2-result',1);
+  const tr=getTodayRow(),mr=Math.ceil((new Date(Y,M,1).getDay()+new Date(Y,M+1,0).getDate())/7);
+  const wr=[];for(let r=1;r<=mr;r++){if(r!==tr)wr.push(r);}
+  makeOpts('q3-opts',[tr,...shuffle(wr).slice(0,Math.min(3,wr.length))].map(r=>ROWS[r-1]),ROWS[tr-1],'q3-result',2);
+  const wdd=[];while(wdd.length<3){const r=Math.floor(Math.random()*28)+1;if(r!==D&&!wdd.includes(r))wdd.push(r);}
+  makeOpts('q4-opts',[D,...wdd].map(n=>n+'일'),D+'일','q4-result',3);
+}
+buildQuizzes();
+function resetAll(){
+  ss[0]=ss[1]=ss[2]=ss[3]=null;updateDots();
+  ['q1-result','q2-result','q3-result','q4-result'].forEach(id=>{const el=document.getElementById(id);el.className='result-msg';el.textContent='';});
+  buildQuizzes();
+}
+</script>
